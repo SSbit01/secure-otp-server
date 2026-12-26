@@ -69,46 +69,65 @@ export function createEncodedOtpToken(
 }
 
 /**
- * @function decodeOtpToken
- * @param {string} encodedOtpToken
- * @returns {OtpToken|undefined} If it doesn't return anything, it means the token is invalid, and maybe the keys were compromised.
+ * @returns If it doesn't return anything, it means the token is invalid, and maybe the keys were compromised.
  */
-export function decodeOtpToken(encodedOtpToken: string): OtpToken | undefined {
-  const otpToken: any = encodedOtpToken.split(OTP_SEPARATOR);
-
-  otpToken[EXPIRES] = decompressNumber(otpToken[EXPIRES]);
+export function decodeOtpToken(encodedOtpTokenString: string): OtpToken | undefined {
+  const encodedOtpToken = encodedOtpTokenString.split(OTP_SEPARATOR);
 
   try {
-    otpToken[CREDENTIAL] = decodeCredential(otpToken[CREDENTIAL]);
-  } catch {
-    return;
-  }
-
-  if (!otpToken[CREDENTIAL]) {
-    return;
-  }
-
-  if (otpToken[OTP]) {
-    otpToken[ATTEMPTS] = +otpToken[ATTEMPTS];
-    /**
-     * `otpToken[ATTEMPTS]` can't be zero because it's automatically deleted.
-     */
-    if (isNaN(otpToken[ATTEMPTS]) || otpToken[ATTEMPTS] <= 0) {
+    if (!encodedOtpToken[CREDENTIAL] || !encodedOtpToken[EXPIRES]) {
       return;
     }
 
-    if (otpToken[RESEND_BLOCK]) {
-      otpToken[RESEND_BLOCK] = decompressNumber(otpToken[RESEND_BLOCK]);
+    const expires = decompressNumber(encodedOtpToken[EXPIRES]);
+
+    if (Number.isNaN(expires) || expires <= 0) {
+      return;
     }
 
-    if (otpToken[OTP_BLOCK]) {
-      otpToken[OTP_BLOCK] = decompressNumber(otpToken[OTP_BLOCK]);
+    const credential = decodeCredential(encodedOtpToken[CREDENTIAL]);
+
+    if (!credential) {
+      return;
     }
-  } else if (otpToken[ATTEMPTS] || otpToken[RESEND_BLOCK] || otpToken[OTP_BLOCK]) {
+
+    const otpToken: OtpToken = [
+      credential,
+      decompressNumber(encodedOtpToken[EXPIRES])
+    ];
+
+    if (encodedOtpToken[OTP]) {
+      otpToken[ATTEMPTS] = +encodedOtpToken[ATTEMPTS];
+      /**
+       * `otpToken[ATTEMPTS]` can't be zero because it's automatically deleted.
+       */
+      if (Number.isNaN(otpToken[ATTEMPTS]) || otpToken[ATTEMPTS] <= 0) {
+        return;
+      }
+
+      if (encodedOtpToken[RESEND_BLOCK]) {
+        otpToken[RESEND_BLOCK] = decompressNumber(encodedOtpToken[RESEND_BLOCK]);
+
+        if (Number.isNaN(otpToken[RESEND_BLOCK]) || otpToken[RESEND_BLOCK] <= 0) {
+          return;
+        }
+      }
+
+      if (encodedOtpToken[OTP_BLOCK]) {
+        otpToken[OTP_BLOCK] = decompressNumber(encodedOtpToken[OTP_BLOCK]);
+
+        if (Number.isNaN(otpToken[OTP_BLOCK]) || otpToken[OTP_BLOCK] <= 0) {
+          return;
+        }
+      }
+
+      otpToken[OTP] = encodedOtpToken[OTP];
+    }
+
+    return otpToken;
+  } catch {
     return;
   }
-
-  return otpToken;
 }
 
 export function encodeOtpToken(otpToken: OtpToken): string {
@@ -147,9 +166,6 @@ export function generateOtp(c: Context): string {
 }
 
 export function getOtpTokenData(otpToken: OtpToken) {
-  /**
-   * @type {OtpTokenData}
-   */
   const result: OtpTokenData = {
     expires: new Date(getReducedTimePrecision(otpToken[EXPIRES]))
   };

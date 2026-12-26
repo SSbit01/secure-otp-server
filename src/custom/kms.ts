@@ -41,7 +41,7 @@ export async function deleteKek(c: Context, id: string) {
  * Retrieves current KEK ID.
  *
  * @param c - Hono context.
- * @return A promise that resolves to the key ID if found, otherwise `undefined`.
+ * @returns A promise that resolves to the key ID if found, otherwise `undefined`.
  */
 export async function getCurrentKekId(c: Context): Promise<string | undefined> {
   // Manually clean up expired keys, as this implementation cannot automatically delete them.
@@ -75,7 +75,7 @@ export async function getCurrentKekId(c: Context): Promise<string | undefined> {
  *
  * @param c - Hono context.
  * @param keyId - The ID of the encryption key to retrieve.
- * @return A promise that resolves to the `CryptoKey` if found, otherwise `undefined`.
+ * @returns A promise that resolves to the `CryptoKey` if found, otherwise `undefined`.
  */
 export async function getKek(c: Context, keyId: string): Promise<CryptoKey | undefined> {
   const keyData = keyStorage.get(keyId);
@@ -100,7 +100,7 @@ export async function getKek(c: Context, keyId: string): Promise<CryptoKey | und
  * @param c - Hono context.
  * @param key - The encryption key to store.
  * @param id - ID of the key, store it too.
- * @return {Promise<boolean>} A boolean indicating whether the operation was successful.
+ * @returns A boolean indicating whether the operation was successful.
  */
 export async function storeKek(c: Context, key: CryptoKey, id: string): Promise<boolean> {
   const rotate = Date.now() + ROTATE_TIME;

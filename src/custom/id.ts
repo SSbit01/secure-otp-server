@@ -39,7 +39,7 @@ setInterval(() => {
  * If the key could not be saved due to a technical error, an error should be thrown.
  *
  * @param c - Hono context.
- * @return The new ID and the expiration date.
+ * @returns The new ID and the expiration date.
  */
 export async function generateOtpTokenId(c: Context): Promise<[string, number]> {
   let newId: string;
@@ -99,7 +99,7 @@ export async function deleteOtpTokenId(c: Context, id: string, expires?: number)
  * @param c - Hono context.
  * @param oldId - The ID to delete.
  * @param expires - Expiration time in milliseconds since epoch. It is used to verify the ID.
- * @returns {Promise<string|undefined>} New Id.
+ * @returns New ID.
  */
 export async function replaceOtpTokenId(c: Context, oldId: string, expires: number): Promise<string | undefined> {
   if (idStorage.get(oldId) !== expires) {

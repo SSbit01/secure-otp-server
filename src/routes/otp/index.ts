@@ -48,13 +48,6 @@ import { otpValueValidator } from "#src/routes/otp/schema";
 import type { Context } from "hono";
 import type { OtpTokenData } from "#src/lib/otp";
 
-/**
- * @async
- * @function generateOtpTokenCreationResponse
- * @param {Context} c
- * @param {string} credential
- * @return {Promise<Response|undefined>}
- */
 async function generateOtpTokenCreationResponse(c: Context, credential: string): Promise<Response> {
   const otp = generateOtp(c);
 
@@ -64,19 +57,13 @@ async function generateOtpTokenCreationResponse(c: Context, credential: string):
 
   let kekId = await getCurrentKekId(c);
 
-  /**
-   * @type {(CryptoKey|undefined)}
-   */
-  let kek;
+  let kek: CryptoKey | undefined;
 
   if (kekId) {
     kek = await getKek(c, kekId);
   }
 
-  /**
-   * @type {Uint8Array<ArrayBuffer>}
-   */
-  let additionalData;
+  let additionalData: Uint8Array<ArrayBuffer>;
 
   if (kek) {
     // @ts-expect-error: kekId is not undefined.
@@ -334,10 +321,7 @@ otpApp.post("/resend", async (c) => {
     return c.json(ERR_OTP_INVALID_COOKIE, 400);
   }
 
-  /**
-   * @type {string[]}
-   */
-  const newEncodedOtpTokenList = [];
+  const newEncodedOtpTokenList: string[] = [];
 
   let expires = currentOtpToken[EXPIRES];
 
@@ -356,7 +340,8 @@ otpApp.post("/resend", async (c) => {
       if (expires < otpToken[EXPIRES]) {
         expires = otpToken[EXPIRES];
       }
-      newEncodedOtpTokenList.push(otpToken);
+
+      newEncodedOtpTokenList.push(encodeOtpToken(otpToken));
     }
   }
 
@@ -441,7 +426,7 @@ otpApp.post("/resend", async (c) => {
     return c.json(ERR_OTP_CONFLICT, 400);
   }
 
-  encodedOtpTokenList.push(encodeOtpToken(currentOtpToken), id);
+  newEncodedOtpTokenList.push(encodeOtpToken(currentOtpToken), id);
 
   const currentOtpTokenData = getOtpTokenData(currentOtpToken);
 
@@ -450,7 +435,7 @@ otpApp.post("/resend", async (c) => {
     envelope +
       await encryptTextSymmetrically(
         dek,
-        encodedOtpTokenList.join(OTP_TOKEN_SEPARATOR),
+        newEncodedOtpTokenList.join(OTP_TOKEN_SEPARATOR),
         additionalData
       ),
     currentOtpTokenData.expires
@@ -504,10 +489,7 @@ otpApp.post("/verify", otpValueValidator, async (c) => {
     return c.json(ERR_OTP_INVALID_COOKIE, 400);
   }
 
-  /**
-   * @type {string[]}
-   */
-  const newEncodedOtpTokenList = [];
+  const newEncodedOtpTokenList: string[] = [];
 
   let expires = currentOtpToken[EXPIRES];
 
@@ -526,6 +508,7 @@ otpApp.post("/verify", otpValueValidator, async (c) => {
       if (expires < otpToken[EXPIRES]) {
         expires = otpToken[EXPIRES];
       }
+
       newEncodedOtpTokenList.push(encodeOtpToken(otpToken));
     }
   }
@@ -640,7 +623,7 @@ otpApp.post("/verify", otpValueValidator, async (c) => {
     blockOtpToken(currentOtpToken)
   }
 
-  encodedOtpTokenList.push(
+  newEncodedOtpTokenList.push(
     encodeOtpToken(currentOtpToken),
     newId
   );
@@ -650,7 +633,7 @@ otpApp.post("/verify", otpValueValidator, async (c) => {
     envelope +
       await encryptTextSymmetrically(
         dek,
-        encodedOtpTokenList.join(OTP_TOKEN_SEPARATOR),
+        newEncodedOtpTokenList.join(OTP_TOKEN_SEPARATOR),
         additionalData
       ),
     new Date(getReducedTimePrecision(expires))

@@ -1,8 +1,6 @@
 import type { Context } from "hono";
 import type { generateOtp } from "#src/lib/otp";
 
-type Otp = ReturnType<typeof generateOtp>;
-
 /**
  * Implement here the sending of the OTP code to the credential/ID.
  *
@@ -11,6 +9,6 @@ type Otp = ReturnType<typeof generateOtp>;
  * @param otp - OTP string code.
  * @returns Indicates whether the sending was successful or not. In case an internal error happened, just throw it.
  */
-export default async function sendOtp(c: Context, credential: string, otp: Otp): Promise<boolean> {
+export default async function sendOtp(c: Context, credential: string, otp: ReturnType<typeof generateOtp>): Promise<boolean> {
   return true;
 }
