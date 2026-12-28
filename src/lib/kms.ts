@@ -1,5 +1,5 @@
 import { deleteKek, getCurrentKekId, getKek, storeKek } from "#src/custom/kms";
-import { BASE64URL_OPTIONS, bytesToBase64Length, regexBase64Url } from "#src/lib/base64";
+import { BASE64URL_OPTIONS, bytesToBase64Length } from "#src/lib/base64";
 import { createKek, generateRandomId, unwrapKey, WRAPPED_DEK_BYTES } from "#src/lib/crypto";
 import type { Context } from "hono";
 
@@ -10,7 +10,7 @@ export const KEK_ID_LENGTH: number = bytesToBase64Length(KEK_ID_BYTES);
 export const ENVELOPE_ENCRYPTION_WRAP_LENGTH = KEK_ID_LENGTH + bytesToBase64Length(WRAPPED_DEK_BYTES);
 
 export async function getDek(c: Context, kekId: string, wrappedDekString: string): Promise<CryptoKey | undefined> {
-  if (kekId.length !== KEK_ID_LENGTH || !regexBase64Url.test(kekId)) {
+  if (kekId.length !== KEK_ID_LENGTH || !/^[\w-]+$/.test(kekId)) {
     return;
   }
 

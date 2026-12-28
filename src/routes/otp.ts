@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
+import { validator } from "hono/validator";
 import credentialValidator from "#src/custom/credential";
 import finalAction from "#src/custom/final";
 import { deleteOtpTokenId, generateOtpTokenId, replaceOtpTokenId, updateOtpTokenExpires, verifyOtpTokenId } from "#src/custom/id";
@@ -20,6 +21,7 @@ import {
   ERR_OTP_EXPIRED,
   ERR_OTP_INCORRECT,
   ERR_OTP_INVALID_COOKIE,
+  ERR_OTP_INVALID_FORMAT,
   ERR_OTP_RESENT_NOT_ALLOWED,
   ERR_OTP_TOO_MANY_ATTEMPTS,
   ERR_OTP_TOO_MANY_CREDENTIALS,
@@ -44,7 +46,6 @@ import {
 } from "#src/lib/otp";
 import { deleteOtpCookie, getOtpCookieName, setOtpCookie } from "#src/lib/otp/cookie";
 import { getReducedTimePrecision, secondsToMs } from "#src/lib/time";
-import { otpValueValidator } from "#src/routes/otp/schema";
 import type { Context } from "hono";
 import type { OtpTokenData } from "#src/lib/otp";
 
@@ -444,7 +445,17 @@ otpApp.post("/resend", async (c) => {
   return currentOtpTokenData.blocked ? c.json(ERR_CREDENTIAL_INVALID, 400) : c.json(currentOtpTokenData);
 });
 
-otpApp.post("/verify", otpValueValidator, async (c) => {
+otpApp.post("/verify", validator("form", async ({ otp }, c) => {
+  if (typeof otp === "string") {
+    otp = otp.trim();
+
+    if (/[a-z0-9]+/.test(otp)) {
+      return otp;
+    }
+  }
+
+  return c.json(ERR_OTP_INVALID_FORMAT, 400);
+}), async (c) => {
   const otpData = getCookie(c, getOtpCookieName(c))?.trim();
 
   if (!otpData) {

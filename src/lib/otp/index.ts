@@ -29,8 +29,6 @@ export const OTP_BLOCK = 5;
 
 export const OTP_TOKEN_SEPARATOR = ",";
 
-export const regexOtp = /[a-z0-9]+/;
-
 const OTP_SEPARATOR = "|";
 const OTP_DOUBLE_SEPARATOR = OTP_SEPARATOR + OTP_SEPARATOR;
 
