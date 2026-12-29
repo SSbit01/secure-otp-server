@@ -48,13 +48,13 @@ async function fetchOtpcookie() {
 
   const data = await res.json();
 
-  const date = new Date();
+  const dateNow = Date.now();
 
   if (OTP_RESEND_BLOCK_MS) {
-    assert.ok(new Date(data.resendBlock) > date);
+    assert.ok(Date.parse(data.resendBlock) > dateNow);
   }
 
-  assert.ok(new Date(data.expires) > date);
+  assert.ok(Date.parse(data.expires) > dateNow);
 
   return getCookieFromResponse(res);
 }
@@ -364,8 +364,9 @@ describe("OTP Sending", () => {
 
   it(`(1) Send an invalid OTP - attempt: ${ATTEMPTS_WITHOUT_BLOCK}`, async () => {
     const data = await sendInvalidOtp();
+
     if (OTP_INVALID_BLOCK_MS) {
-      assert.ok(new Date(data.otpBlock) > new Date());
+      assert.ok(Date.parse(data.otpBlock) > Date.now());
     }
   });
 
